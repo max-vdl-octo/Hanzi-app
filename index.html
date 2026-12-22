@@ -1,0 +1,641 @@
+<!DOCTYPE html>
+<html lang="en-GB" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#100f0e" id="themeColor">
+<meta name="color-scheme" content="dark light">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<title>Hanzi</title>
+<style>
+/* Dark is the default. The light theme overrides below. */
+:root{--bg:#100f0e;--card:#1b1918;--ink:#efe9e2;--mute:#a0978f;--red:#ff8a7e;--btn:#c4352b;--line:#2e2a27;--soft:#232120;--good:#4caf50;--warn:#e69500;color-scheme:dark}
+html[data-theme=light]{--bg:#faf7f2;--card:#fff;--ink:#1d1b1a;--mute:#6f6a66;--red:#b3261e;--btn:#b3261e;--line:#e6e0d8;--soft:#f3eee7;color-scheme:light}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,"Noto Sans SC",sans-serif;min-height:100vh;display:flex;flex-direction:column}
+header{display:flex;align-items:center;justify-content:space-between;padding:14px 18px;padding-top:max(14px,env(safe-area-inset-top))}
+header h1{font-size:20px;margin:0;color:var(--red);letter-spacing:.5px}
+nav{display:flex;gap:3px;padding:0 8px 10px}
+nav button{flex:1;padding:10px 0;border:0;border-radius:10px;background:transparent;color:var(--mute);font-size:13px;font-weight:600}
+nav button.on{background:var(--card);color:var(--red);box-shadow:0 0 0 1px var(--line)}
+main{flex:1;padding:6px 16px 28px;max-width:560px;width:100%;margin:0 auto}
+.card{background:var(--card);border-radius:20px;padding:22px;border:1px solid var(--line)}
+.card h2{font-size:22px}
+.card p{line-height:1.55;margin:8px 0}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:16px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 8px;text-align:center}
+.stat b{display:block;font-size:26px}.stat span{font-size:12px;color:var(--mute)}
+.btn{display:block;width:100%;padding:16px;border:0;border-radius:14px;background:var(--btn);color:#fff;font-size:17px;font-weight:700;margin-top:12px}
+.btn.alt{background:var(--soft);color:var(--ink);border:1px solid var(--line);font-weight:600}
+.btn.small{padding:10px;font-size:14px}
+.btn:disabled{opacity:.4}
+.face{text-align:center;min-height:290px;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:10px}
+.hanzi{font-size:76px;line-height:1.1;font-family:"Noto Sans SC","Noto Sans CJK SC",system-ui,sans-serif}
+.pinyin{font-size:30px;color:var(--red);font-weight:600}
+.mean{font-size:22px}
+.hint{color:var(--mute);font-size:14px}
+.spk{border:1px solid var(--line);background:var(--soft);color:var(--ink);border-radius:50%;width:52px;height:52px;font-size:22px;flex:none}
+.rate{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:14px}
+.rate button{border:0;border-radius:12px;padding:12px 2px;color:#fff;font-weight:700;font-size:14px;line-height:1.3}
+.rate small{display:block;font-weight:500;opacity:.9;font-size:11px}
+.r0{background:#b3261e}.r1{background:#b87400}.r2{background:#2e7d32}.r3{background:#1565c0}
+.bar{height:6px;background:var(--line);border-radius:3px;overflow:hidden;margin-bottom:14px}.bar i{display:block;height:100%;background:var(--red)}
+input[type=search],input[type=text],input[type=password],textarea{width:100%;padding:13px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:16px;font-family:inherit}
+input[type=search]{margin-bottom:10px}
+textarea{min-height:120px;resize:vertical}
+.row{display:flex;align-items:center;gap:12px;padding:12px 4px;border-bottom:1px solid var(--line)}
+.row:last-child{border-bottom:0}
+.row .h{font-size:26px;min-width:84px}.row .m{flex:1;font-size:14px}.row .m b{color:var(--red);display:block;font-size:15px}
+.row .s{font-size:11px;color:var(--mute);text-align:right}
+.row .x{border:0;background:transparent;color:var(--mute);font-size:20px;padding:6px 10px}
+.sec{font-size:18px;margin:26px 2px 4px;color:var(--ink)}
+.grp{font-size:13px;font-weight:700;color:var(--red);margin:16px 4px 6px;text-transform:uppercase;letter-spacing:.6px}
+.unit{display:flex;align-items:center;gap:14px;padding:14px;margin-bottom:10px;background:var(--card);border:1px solid var(--line);border-radius:16px;width:100%;text-align:left;color:var(--ink);font-size:16px}
+.unit .e{font-size:28px}.unit .t{flex:1}.unit .t b{display:block}.unit .t span{font-size:12px;color:var(--mute)}
+.unit .st{font-size:12px;font-weight:700;color:var(--mute)}
+.unit.next{border-color:var(--red);box-shadow:0 0 0 1px var(--red) inset}
+.unit.done .st{color:var(--good)}
+.set{display:flex;justify-content:space-between;align-items:center;padding:14px 0;border-bottom:1px solid var(--line);gap:10px}
+.set:last-child{border-bottom:0}
+.set select{padding:8px;border-radius:8px;border:1px solid var(--line);background:var(--soft);color:var(--ink);font-size:15px}
+.note{font-size:13px;color:var(--mute);margin-top:12px;line-height:1.5}
+.tip{background:var(--soft);border-left:4px solid var(--red);padding:12px 14px;border-radius:8px;margin:14px 0 6px;line-height:1.55;font-size:15px}
+.opt{display:block;width:100%;padding:15px;margin-top:9px;border-radius:12px;border:1px solid var(--line);background:var(--soft);color:var(--ink);font-size:17px;text-align:left}
+.opt.big{font-size:30px;text-align:center;font-family:"Noto Sans SC","Noto Sans CJK SC",system-ui,sans-serif}
+.opt.ok{background:#2e7d32;color:#fff;border-color:#2e7d32}.opt.bad{background:#b3261e;color:#fff;border-color:#b3261e}
+.ex{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+.ex:last-child{border-bottom:0}.ex div{flex:1}.ex .z{font-size:24px}.ex .p{color:var(--red);font-size:15px}.ex .en{font-size:14px;color:var(--mute)}
+.fb{margin-top:14px;padding:12px;border-radius:12px;background:var(--soft);text-align:center;line-height:1.5}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.chip{border:1px solid var(--line);background:var(--soft);color:var(--ink);border-radius:20px;padding:8px 14px;font-size:14px}
+.chip.on{background:var(--btn);border-color:var(--btn);color:#fff}
+.msg{max-width:88%;padding:11px 14px;border-radius:16px;margin:8px 0;line-height:1.5;white-space:pre-wrap;font-size:16px}
+.msg.user{margin-left:auto;background:var(--btn);color:#fff;border-bottom-right-radius:4px}
+.msg.bot{background:var(--card);border:1px solid var(--line);border-bottom-left-radius:4px}
+.msg .spk{width:34px;height:34px;font-size:15px;margin-top:6px;display:block}
+.send{display:flex;gap:8px;position:sticky;bottom:0;padding:10px 0;background:var(--bg)}
+.send input{flex:1}.send button{border:0;background:var(--btn);color:#fff;border-radius:12px;padding:0 18px;font-size:16px;font-weight:700}
+.err{color:#ff8a7e;font-size:14px;margin:8px 0}
+.tonebox{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:14px 0}
+.tonebox button{background:var(--soft);border:1px solid var(--line);color:var(--ink);border-radius:12px;padding:10px 2px;font-size:13px}
+.tonebox b{display:block;font-size:26px;color:var(--red)}
+</style>
+</head>
+<body>
+<header><h1>汉字 Hanzi</h1><span class="hint" id="streak"></span></header>
+<nav id="nav">
+  <button data-t="home" class="on">Today</button>
+  <button data-t="learn">Lessons</button>
+  <button data-t="browse">Words</button>
+  <button data-t="tutor">Tutor</button>
+  <button data-t="settings">Settings</button>
+</nav>
+<main id="app"></main>
+
+<!-- Vocabulary lives in these files, so adding words never touches the app code. -->
+<script src="data/hsk1a.js"></script>
+<script src="data/hsk1b.js"></script>
+<script src="data/energy.js"></script>
+<script>
+/* ---------- Build units and words from the data files ---------- */
+const GROUPS = window.UNIT_SETS || [], UNITS = [], WORDS = [], BYID = {};
+GROUPS.forEach((set, gi) => set.units.forEach(u => { u.g = gi; UNITS.push(u); }));
+UNITS.forEach((u, ui) => { u.words = u.w.split("\n").map(l => { const [h, p, m] = l.split("|"); const o = { id: h, h, p, m, u: ui }; WORDS.push(o); BYID[h] = o; return o; }); });
+const CUSTOM_UNIT = { t: "My words", e: "✏️" };
+let ALL = WORDS.slice();   // built-in words plus your own
+const unitOf = w => w.u >= 0 ? UNITS[w.u] : CUSTOM_UNIT;
+function rebuild() {
+  Object.keys(BYID).forEach(k => { if (BYID[k].u === -1) delete BYID[k]; });
+  ALL = WORDS.slice();
+  S.custom.forEach(c => { if (BYID[c.h]) return; const o = { id: c.h, h: c.h, p: c.p, m: c.m, u: -1 }; ALL.push(o); BYID[c.h] = o; });
+}
+
+/* ---------- Storage ---------- */
+const KEY = "hanzi.v2", KEYSTORE = "hanzi.key";   // the API key is stored separately so backups never include it
+const DEF = { cards: {}, units: {}, custom: [], log: {}, settings: { front: "hanzi", autoplay: true, rate: 0.8, theme: "dark", model: "claude-haiku-5-5" } };
+let S;
+const clone = o => JSON.parse(JSON.stringify(o));
+function norm() { S = S && typeof S === "object" ? S : clone(DEF); S.settings = Object.assign({}, DEF.settings, S.settings); S.log = S.log || {}; S.cards = S.cards || {}; S.units = S.units || {}; S.custom = Array.isArray(S.custom) ? S.custom : []; }
+function load() { try { S = JSON.parse(localStorage.getItem(KEY)); } catch (e) { S = null; } norm(); rebuild(); }
+function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
+const getKey = () => { try { return localStorage.getItem(KEYSTORE) || ""; } catch (e) { return ""; } };
+const today = () => Math.floor((Date.now() - new Date().getTimezoneOffset() * 6e4) / 864e5);
+const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+
+/* ---------- Theme ---------- */
+function applyTheme() {
+  const t = S.settings.theme, light = t === "light" || (t === "auto" && window.matchMedia && matchMedia("(prefers-color-scheme: light)").matches);
+  document.documentElement.dataset.theme = light ? "light" : "dark";
+  const m = document.getElementById("themeColor"); if (m) m.content = light ? "#faf7f2" : "#100f0e";
+}
+if (window.matchMedia) matchMedia("(prefers-color-scheme: light)").addEventListener?.("change", () => { if (S && S.settings.theme === "auto") applyTheme(); });
+
+/* ---------- Spaced repetition (simplified SM-2) ---------- */
+// rating: 0 Again, 1 Hard, 2 Good, 3 Easy
+function schedule(card, rating, day) {
+  const c = Object.assign({ ease: 2.5, interval: 0, reps: 0, lapses: 0, due: day }, card);
+  if (rating === 0) { c.lapses++; c.reps = 0; c.interval = 0; c.ease = Math.max(1.3, c.ease - 0.2); c.due = day; return c; }
+  if (c.reps === 0) c.interval = rating === 3 ? 3 : 1;
+  else if (c.reps === 1) c.interval = rating === 1 ? 2 : rating === 2 ? 3 : 5;
+  else {
+    const mult = rating === 1 ? 1.2 : rating === 2 ? c.ease : c.ease * 1.3;
+    c.interval = Math.max(c.interval + 1, Math.round(c.interval * mult));
+  }
+  if (rating === 1) c.ease = Math.max(1.3, c.ease - 0.15);
+  if (rating === 3) c.ease += 0.15;
+  c.reps++; c.due = day + c.interval; return c;
+}
+function nextLabel(card, rating) { if (rating === 0) return "<1m"; return schedule(card || {}, rating, 0).interval + "d"; }
+function dueIds() {
+  const d = today();
+  return ALL.filter(w => S.cards[w.id] && S.cards[w.id].due <= d).sort((a, b) => S.cards[a.id].due - S.cards[b.id].due).map(w => w.id);
+}
+const nextUnit = () => UNITS.findIndex((u, i) => !S.units[i]);
+function bump(n) { const l = S.log[today()] = S.log[today()] || { reviews: 0 }; l.reviews += n; }
+
+/* ---------- Lessons: quiz and commit ---------- */
+function makeQuiz(ui, canSpeak) {
+  const u = UNITS[ui], chosen = shuffle(u.words).slice(0, 10);
+  const types = canSpeak ? ["listen", "h2m", "m2h"] : ["h2m", "m2h"];
+  return chosen.map((w, k) => {
+    const pool = shuffle(WORDS.filter(x => x.id !== w.id && x.m !== w.m));
+    const d = [...pool.filter(x => x.u === w.u), ...pool.filter(x => x.u !== w.u)].slice(0, 3);
+    return { w, type: types[k % types.length], opts: shuffle([w, ...d]) };
+  });
+}
+// Finishing a lesson turns its words into flashcards. Wrong answers come back today.
+function commitLesson(ui, wrong) {
+  const d = today(), first = !S.units[ui];
+  UNITS[ui].words.forEach(w => {
+    const missed = wrong.has(w.id);
+    if (first) S.cards[w.id] = schedule(S.cards[w.id], missed ? 0 : 2, d);
+    else if (missed) S.cards[w.id] = schedule(S.cards[w.id], 0, d);
+  });
+  S.units[ui] = true; bump(UNITS[ui].words.length); save();
+}
+function skipLesson(ui) {
+  const d = today();
+  UNITS[ui].words.forEach(w => { if (!S.cards[w.id]) S.cards[w.id] = { ease: 2.5, interval: 0, reps: 0, lapses: 0, due: d }; });
+  S.units[ui] = true; save();
+}
+
+/* ---------- Tones: read the tone of each syllable from the pinyin ---------- */
+const TONE_MAP = {};
+Object.entries({ a: "āáǎà", e: "ēéěè", i: "īíǐì", o: "ōóǒò", u: "ūúǔù", "ü": "ǖǘǚǜ" }).forEach(([b, s]) => [...s].forEach((ch, i) => TONE_MAP[ch] = [b, i + 1]));
+const INITIALS = ["zh", "ch", "sh", "b", "p", "m", "f", "d", "t", "n", "l", "g", "k", "h", "j", "q", "x", "r", "z", "c", "s", "y", "w"];
+const FINALS = ["iang", "iong", "uang", "ueng", "iao", "ian", "uai", "uan", "üan", "ang", "eng", "ing", "ong", "ai", "ei", "ao", "ou", "an", "en", "in", "un", "ün", "ia", "ie", "ua", "uo", "üe", "ue", "ui", "iu", "er", "a", "o", "e", "i", "u", "ü"];
+function parseChunk(cs, s, i) {
+  if (i === cs.length) return [];
+  if (i > 0 && i === cs.length - 1 && s[i] === "r") return [];   // erhua, e.g. nǎr
+  for (const ini of [...INITIALS, ""]) {
+    if (ini && !s.startsWith(ini, i)) continue;
+    const j = i + ini.length;
+    for (const fin of FINALS) {
+      if (!s.startsWith(fin, j)) continue;
+      const k = j + fin.length, rest = parseChunk(cs, s, k);
+      if (rest) { let t = 0; for (let x = i; x < k; x++) t = Math.max(t, cs[x].t); return [t, ...rest]; }
+    }
+  }
+  return null;
+}
+function parseTones(py) {
+  let out = [];
+  for (const ch of py.toLowerCase().split(/[\s'’\-]+/).filter(Boolean)) {
+    const cs = [...ch].map(c => TONE_MAP[c] ? { b: TONE_MAP[c][0], t: TONE_MAP[c][1] } : { b: c, t: 0 });
+    const r = parseChunk(cs, cs.map(c => c.b).join(""), 0); if (!r) return null; out = out.concat(r);
+  }
+  return out;
+}
+const TONE_SYM = ["•", "ˉ", "ˊ", "ˇ", "ˋ"], TONE_NAME = ["light", "1st", "2nd", "3rd", "4th"];
+const toneLabel = a => a.map(t => TONE_SYM[t]).join("  ") + "   (" + a.map(t => TONE_NAME[t]).join(" · ") + ")";
+function makeToneQuiz() {
+  const ok = w => { const t = parseTones(w.p); if (!t || t.length < 1 || t.length > 3) return null;
+    for (let i = 1; i < t.length; i++) if (t[i] === 3 && t[i - 1] === 3) return null;   // 3rd-tone sandhi changes what you hear
+    return t; };
+  let pool = ALL.filter(w => S.cards[w.id] && ok(w));
+  if (pool.length < 10) pool = ALL.filter(w => ok(w));
+  return shuffle(pool).slice(0, 10).map(w => {
+    const tones = ok(w), key = a => a.join(""), seen = new Set([key(tones)]), opts = [tones];
+    let guard = 0;
+    while (opts.length < 4 && guard++ < 200) {
+      const a = tones.map(() => 1 + Math.floor(Math.random() * 4));
+      if (tones.some(t => t === 0)) tones.forEach((t, i) => { if (t === 0 && Math.random() < .5) a[i] = 0; });
+      if (!seen.has(key(a))) { seen.add(key(a)); opts.push(a); }
+    }
+    return { w, tones, opts: shuffle(opts) };
+  });
+}
+
+/* ---------- Your own words ---------- */
+const hasHanzi = s => /[\u4e00-\u9fff]/.test(s || "");
+function addCustom(list) {
+  let added = 0, dup = 0;
+  list.forEach(it => {
+    if (!hasHanzi(it.h) || !it.p || !it.m) return;
+    if (BYID[it.h] || S.custom.some(c => c.h === it.h)) { dup++; return; }
+    S.custom.push({ h: it.h, p: it.p, m: it.m }); S.cards[it.h] = { ease: 2.5, interval: 0, reps: 0, lapses: 0, due: today() }; added++;
+  });
+  rebuild(); save(); return { added, dup };
+}
+function removeCustom(h) { S.custom = S.custom.filter(c => c.h !== h); delete S.cards[h]; rebuild(); save(); }
+function parseCustom(text) {
+  return text.split(/\n+/).map(l => l.trim()).filter(Boolean).map(l => { const p = l.split(/\s*[|\t]\s*/); return { h: p[0], p: p[1] || "", m: p[2] || "", parts: p.length }; });
+}
+
+/* ---------- Claude (tutor and auto-fill). Needs internet and your own API key. ---------- */
+async function askClaude(system, messages, maxTokens) {
+  const key = getKey(); if (!key) throw new Error("Add your API key in Settings first.");
+  const ctl = new AbortController(), timer = setTimeout(() => ctl.abort(), 40000);
+  try {
+    const res = await fetch("https://api.anthropic.com/v1/messages", { method: "POST", signal: ctl.signal,
+      headers: { "content-type": "application/json", "x-api-key": key, "anthropic-version": "2023-06-01", "anthropic-dangerous-direct-browser-access": "true" },
+      body: JSON.stringify({ model: S.settings.model || "claude-haiku-5-5", max_tokens: maxTokens || 500, system, messages }) });
+    if (!res.ok) {
+      let detail = ""; try { detail = (await res.json()).error.message; } catch (e) {}
+      if (res.status === 401) throw new Error("The API key was rejected. Check it in Settings.");
+      if (res.status === 429) throw new Error("Too many requests or your usage limit was reached. Try again shortly.");
+      throw new Error("Claude returned an error (" + res.status + "). " + detail);
+    }
+    const data = await res.json();
+    return (data.content || []).filter(b => b.type === "text").map(b => b.text).join("\n").trim();
+  } catch (e) {
+    if (e.name === "AbortError") throw new Error("That took too long. Check your connection and try again.");
+    if (e instanceof TypeError) throw new Error("Couldn't reach Claude. The tutor needs an internet connection.");
+    throw e;
+  } finally { clearTimeout(timer); }
+}
+async function aiFill(items) {
+  const input = items.map(i => i.h + (i.p ? " | " + i.p : "") + (i.m ? " | " + i.m : ""));
+  const out = await askClaude("You help a British English learner of Mandarin. Reply with ONLY a JSON array, no other text.",
+    [{ role: "user", content: "For each Chinese term below return an object {\"h\": the term exactly as given, \"p\": pinyin with tone marks (spaces between words, not syllables), \"m\": a short British English meaning}. Keep any pinyin or meaning I already supplied. Terms:\n" + input.join("\n") }], 1500);
+  const m = out.match(/\[[\s\S]*\]/); if (!m) throw new Error("Claude's reply couldn't be read. Try again.");
+  return JSON.parse(m[0]);
+}
+const SCENARIOS = {
+  free: ["Free chat", "Chat about everyday life."],
+  food: ["Order food", "Role-play: you are a waiter in a Chinese restaurant and the learner orders food and drink."],
+  meet: ["Meet someone", "Role-play: you are a friendly new acquaintance and the learner introduces themselves (name, where they are from, their job)."],
+  dir: ["Directions", "Role-play: the learner asks you for directions in a Chinese city."],
+  energy: ["Energy meeting", "Role-play: you are a Mandarin-speaking colleague at a wind energy company. Keep it very simple: greetings, introductions, asking about a project, the price and the contract. Use the learner's energy vocabulary where possible."]
+};
+function tutorSystem(scn) {
+  const known = Object.keys(S.cards).slice(0, 150).join(" ");
+  return "You are a patient, friendly Mandarin tutor for a British adult beginner (around HSK 1). Scenario: " + SCENARIOS[scn][1] + "\n" +
+    "Rules: write in simple Mandarin (simplified characters) using the learner's known words wherever possible, adding at most one or two new words at a time. " +
+    "Format every reply as three lines: Chinese; then pinyin; then the English meaning in brackets. Keep it to one or two short sentences, then ask one simple follow-up question. " +
+    "If the learner's message contains mistakes, add a final line starting 'Fix:' with the corrected sentence and a one-line explanation in British English. " +
+    "If the learner writes in English, answer helpfully in English first, then give the Chinese. Never use more than about 60 words.\nLearner's known words: " + known;
+}
+
+/* ---------- Audio (device text-to-speech; works offline with a downloaded Chinese voice) ---------- */
+let voice = null;
+function pickVoice() {
+  const vs = speechSynthesis.getVoices();
+  voice = vs.find(v => /zh[-_]CN/i.test(v.lang) && v.localService) || vs.find(v => /zh[-_]CN/i.test(v.lang)) || vs.find(v => /^zh/i.test(v.lang)) || null;
+}
+if ("speechSynthesis" in window) { pickVoice(); speechSynthesis.onvoiceschanged = pickVoice; }
+function speak(text) {
+  if (!("speechSynthesis" in window)) return alert("This browser has no text-to-speech.");
+  speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(text);
+  u.lang = "zh-CN"; u.rate = S.settings.rate; if (voice) u.voice = voice;
+  speechSynthesis.speak(u);
+}
+
+/* ---------- UI ---------- */
+const $ = s => document.querySelector(s), app = $("#app");
+let tab = "home", session = null, lesson = null, tq = null;
+let chat = { scn: "free", msgs: [], busy: false, err: "", draft: "" };
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;" }[c]));
+
+function streak() {
+  let d = today(), n = 0; if (!(S.log[d] && S.log[d].reviews)) d--;
+  while (S.log[d] && S.log[d].reviews) { n++; d--; } return n;
+}
+function render() {
+  window.scrollTo(0, 0);
+  const hl = { lesson: "learn", mine: "learn", tones: "home", study: "home" }[tab] || tab;
+  document.querySelectorAll("nav button").forEach(b => b.classList.toggle("on", b.dataset.t === hl));
+  $("#streak").textContent = streak() ? "🔥 " + streak() + " day" + (streak() > 1 ? "s" : "") : "";
+  ({ home: viewHome, learn: viewLearn, lesson: viewLesson, study: viewStudy, browse: viewBrowse, settings: viewSettings, tones: viewTones, mine: viewMine, tutor: viewTutor })[tab]();
+}
+function go(t) { tab = t; if (t !== "lesson") lesson = null; if (t !== "study") session = null; if (t !== "tones") tq = null; render(); }
+
+function viewHome() {
+  const due = dueIds(), l = S.log[today()] || {}, nu = nextUnit(), learned = Object.keys(S.units).length;
+  const started = Object.keys(S.cards).length;
+  app.innerHTML = `
+  <div class="stats">
+    <div class="stat"><b>${due.length}</b><span>to review</span></div>
+    <div class="stat"><b>${learned}/${UNITS.length}</b><span>lessons done</span></div>
+    <div class="stat"><b>${l.reviews || 0}</b><span>done today</span></div>
+  </div>
+  <div class="card">
+    <div class="hint">Words learned: ${started} of ${ALL.length}</div>
+    <div class="bar" style="margin-top:8px"><i style="width:${Math.min(100, started / ALL.length * 100)}%"></i></div>
+    ${nu >= 0 ? `<button class="btn" id="les">${UNITS[nu].e} Next lesson: ${esc(UNITS[nu].t)}</button>` : `<p>🎉 You've finished every lesson. Keep your reviews going to make it stick.</p>`}
+    <button class="btn ${nu >= 0 ? "alt" : ""}" id="rev" ${due.length ? "" : "disabled"}>${due.length ? "Review " + due.length + " card" + (due.length > 1 ? "s" : "") : "No reviews due"}</button>
+    <button class="btn alt" id="tn">🎵 Tone practice</button>
+  </div>
+  <p class="note">Learn a lesson, then your flashcards bring the words back at the right moments. Pick any lesson, including the renewable energy module, from the Lessons tab.</p>`;
+  const les = $("#les"); if (les) les.onclick = () => startLesson(nu);
+  $("#rev").onclick = startSession; $("#tn").onclick = () => { tq = { phase: "intro" }; go2("tones"); };
+}
+function go2(t) { tab = t; render(); }
+function viewLearn() {
+  const nu = nextUnit(); let last = -1, out = `<button class="unit" id="mine"><span class="e">✏️</span><span class="t"><b>My words</b><span>${S.custom.length} word${S.custom.length === 1 ? "" : "s"} · add your own vocabulary</span></span><span class="st">Open</span></button>`;
+  UNITS.forEach((u, i) => {
+    if (u.g !== last) { out += `<h3 class="sec">${esc(GROUPS[u.g].group)}</h3>`; last = u.g; }
+    out += `<button class="unit ${S.units[i] ? "done" : ""} ${i === nu ? "next" : ""}" data-i="${i}">
+    <span class="e">${u.e}</span><span class="t"><b>${i + 1}. ${esc(u.t)}</b><span>${u.words.length} words</span></span>
+    <span class="st">${S.units[i] ? "✓ Done" : i === nu ? "Next" : "Start"}</span></button>`;
+  });
+  app.innerHTML = out;
+  document.querySelectorAll(".unit[data-i]").forEach(b => b.onclick = () => startLesson(+b.dataset.i));
+  $("#mine").onclick = () => go("mine");
+}
+
+/* ----- Lesson flow: intro -> teach each word -> sentences -> quiz -> result ----- */
+function startLesson(ui) { lesson = { ui, phase: "intro", i: 0 }; tab = "lesson"; render(); }
+function viewLesson() {
+  const u = UNITS[lesson.ui], L = lesson;
+  if (L.phase === "intro") {
+    app.innerHTML = `<div class="card"><div style="font-size:46px">${u.e}</div>
+      <div class="hint">${esc(GROUPS[u.g].group)}</div>
+      <h2 style="margin:6px 0">Lesson ${L.ui + 1}: ${esc(u.t)}</h2>
+      <div class="tip">${esc(u.tip)}</div>
+      <div class="hint" style="margin-top:12px">${u.words.length} words · ${u.x.length} sentences · short quiz</div></div>
+      <button class="btn" id="n">Begin</button>
+      ${S.units[L.ui] ? "" : `<button class="btn alt small" id="skip">I know these: add straight to flashcards</button>`}
+      <button class="btn alt small" id="back">Back</button>`;
+    $("#n").onclick = () => { L.phase = "words"; L.i = 0; viewLesson(); };
+    const sk = $("#skip"); if (sk) sk.onclick = () => { skipLesson(L.ui); go("home"); };
+    $("#back").onclick = () => go("learn"); return;
+  }
+  if (L.phase === "words") {
+    const w = u.words[L.i];
+    app.innerHTML = `<div class="bar"><i style="width:${L.i / u.words.length * 100}%"></i></div>
+      <div class="card"><div class="hint" style="text-align:right">Word ${L.i + 1} of ${u.words.length}</div>
+      <div class="face"><div class="hanzi">${esc(w.h)}</div><div class="pinyin">${esc(w.p)}</div><div class="mean">${esc(w.m)}</div>
+      <button class="spk" id="spk">🔊</button><div class="hint">Say it out loud, then tap Next</div></div></div>
+      <button class="btn" id="n">${L.i + 1 < u.words.length ? "Next word" : "On to the sentences"}</button>
+      <button class="btn alt small" id="p" ${L.i ? "" : "disabled"}>Previous word</button>`;
+    $("#spk").onclick = () => speak(w.h);
+    $("#n").onclick = () => { if (L.i + 1 < u.words.length) L.i++; else L.phase = "examples"; viewLesson(); };
+    $("#p").onclick = () => { L.i--; viewLesson(); };
+    if (S.settings.autoplay) setTimeout(() => speak(w.h), 200); return;
+  }
+  if (L.phase === "examples") {
+    app.innerHTML = `<div class="card"><h2 style="margin-top:0">See them in use</h2><div class="hint">Tap 🔊 to hear each sentence.</div>
+      ${u.x.map((s, i) => `<div class="ex"><div><div class="z">${esc(s[0])}</div><div class="p">${esc(s[1])}</div><div class="en">${esc(s[2])}</div></div><button class="spk" data-i="${i}">🔊</button></div>`).join("")}</div>
+      <button class="btn" id="n">Start the quiz</button>`;
+    document.querySelectorAll(".ex .spk").forEach(b => b.onclick = () => speak(u.x[+b.dataset.i][0].replace(/[…]/g, "")));
+    $("#n").onclick = () => { L.qs = makeQuiz(L.ui, "speechSynthesis" in window); L.qi = 0; L.wrong = new Set(); L.picked = null; L.phase = "quiz"; viewLesson(); };
+    return;
+  }
+  if (L.phase === "quiz") {
+    const q = L.qs[L.qi], w = q.w, done = L.picked !== null;
+    const prompt = q.type === "listen" ? `<button class="spk" id="spk" style="width:84px;height:84px;font-size:36px">🔊</button><div class="hint" style="margin-top:8px">What does this mean?</div>`
+      : q.type === "h2m" ? `<div class="hanzi" style="font-size:64px">${esc(w.h)}</div><div class="hint">What does this mean?</div>`
+      : `<div class="mean" style="font-size:28px">${esc(w.m)}</div><div class="hint">Which one is the Chinese?</div>`;
+    app.innerHTML = `<div class="bar"><i style="width:${L.qi / L.qs.length * 100}%"></i></div>
+      <div class="card"><div class="hint" style="text-align:right">Quiz ${L.qi + 1} of ${L.qs.length}</div><div style="text-align:center;min-height:130px;display:flex;flex-direction:column;justify-content:center;align-items:center">${prompt}</div>
+      ${q.opts.map((o, i) => `<button class="opt ${q.type === "m2h" ? "big" : ""} ${done ? (o.id === w.id ? "ok" : i === L.picked ? "bad" : "") : ""}" data-i="${i}" ${done ? "disabled" : ""}>${esc(q.type === "m2h" ? o.h : o.m)}</button>`).join("")}
+      ${done ? `<div class="fb"><b style="font-size:22px">${esc(w.h)}</b> · <span style="color:var(--red)">${esc(w.p)}</span><br>${esc(w.m)}</div>` : ""}</div>
+      ${done ? `<button class="btn" id="n">${L.qi + 1 < L.qs.length ? "Next question" : "See result"}</button>` : ""}`;
+    const spk = $("#spk"); if (spk) spk.onclick = () => speak(w.h);
+    document.querySelectorAll(".opt").forEach(b => b.onclick = () => {
+      L.picked = +b.dataset.i; if (q.opts[L.picked].id !== w.id) L.wrong.add(w.id); viewLesson(); if (S.settings.autoplay) speak(w.h); });
+    const n = $("#n"); if (n) n.onclick = () => { if (L.qi + 1 < L.qs.length) { L.qi++; L.picked = null; } else L.phase = "result"; viewLesson(); };
+    if (q.type === "listen" && !done) setTimeout(() => speak(w.h), 250); return;
+  }
+  if (L.phase === "result") {
+    const total = L.qs.length, right = total - L.qs.filter(q => L.wrong.has(q.w.id)).length;
+    app.innerHTML = `<div class="card" style="text-align:center"><div style="font-size:50px">${right === total ? "🌟" : "👍"}</div>
+      <h2>${right} / ${total} correct</h2>
+      <p>${L.wrong.size ? "The words you missed will come back in today's review." : "Perfect. Your first flashcard review of these words is tomorrow."}</p></div>
+      <button class="btn" id="n">Finish lesson</button>`;
+    $("#n").onclick = () => { commitLesson(L.ui, L.wrong); go(dueIds().length && L.wrong.size ? "home" : "learn"); };
+  }
+}
+
+/* ----- Tone practice ----- */
+function viewTones() {
+  if (!tq) tq = { phase: "intro" };
+  if (tq.phase === "intro") {
+    const ex = [["妈", "mā", "mother", 1], ["麻", "má", "hemp", 2], ["马", "mǎ", "horse", 3], ["骂", "mà", "to scold", 4]];
+    app.innerHTML = `<div class="card"><h2 style="margin-top:0">🎵 Tone practice</h2>
+      <p>Mandarin has four tones, and the tone changes the word. Tap each one to hear it:</p>
+      <div class="tonebox">${ex.map(e => `<button data-h="${e[0]}"><b>${TONE_SYM[e[3]]}</b>${e[1]}<br>${e[0]} ${e[2]}</button>`).join("")}</div>
+      <p class="hint">1st: high and flat · 2nd: rising · 3rd: dips, then rises · 4th: sharp fall · light: short and unstressed.</p>
+      <div class="tip">In the quiz you'll hear a word and pick the tones you hear. Words from lessons you've learned come first. Note that two 3rd tones in a row are skipped, because the first one is actually pronounced as a 2nd.</div></div>
+      ${"speechSynthesis" in window ? `<button class="btn" id="go">Start (10 questions)</button>` : `<p class="err">This browser has no text-to-speech, so the tone quiz can't play audio.</p>`}
+      <button class="btn alt small" id="back">Back</button>`;
+    document.querySelectorAll(".tonebox button").forEach(b => b.onclick = () => speak(b.dataset.h));
+    const g = $("#go"); if (g) g.onclick = () => { tq = { phase: "quiz", qs: makeToneQuiz(), qi: 0, picked: null, score: 0 }; if (!tq.qs.length) { tq = { phase: "intro" }; return alert("No suitable words yet. Finish a lesson first."); } viewTones(); };
+    $("#back").onclick = () => go("home"); return;
+  }
+  if (tq.phase === "quiz") {
+    const q = tq.qs[tq.qi], done = tq.picked !== null, key = a => a.join("");
+    app.innerHTML = `<div class="bar"><i style="width:${tq.qi / tq.qs.length * 100}%"></i></div>
+      <div class="card"><div class="hint" style="text-align:right">Question ${tq.qi + 1} of ${tq.qs.length}</div>
+      <div style="text-align:center;min-height:120px;display:flex;flex-direction:column;justify-content:center;align-items:center">
+        <button class="spk" id="spk" style="width:84px;height:84px;font-size:36px">🔊</button><div class="hint" style="margin-top:8px">Which tones do you hear?</div></div>
+      ${q.opts.map((o, i) => `<button class="opt ${done ? (key(o) === key(q.tones) ? "ok" : i === tq.picked ? "bad" : "") : ""}" data-i="${i}" ${done ? "disabled" : ""}>${esc(toneLabel(o))}</button>`).join("")}
+      ${done ? `<div class="fb"><b style="font-size:22px">${esc(q.w.h)}</b> · <span style="color:var(--red)">${esc(q.w.p)}</span><br>${esc(q.w.m)}</div>` : ""}</div>
+      ${done ? `<button class="btn" id="n">${tq.qi + 1 < tq.qs.length ? "Next question" : "See result"}</button>` : ""}`;
+    $("#spk").onclick = () => speak(q.w.h);
+    document.querySelectorAll(".opt").forEach(b => b.onclick = () => { tq.picked = +b.dataset.i; if (key(q.opts[tq.picked]) === key(q.tones)) tq.score++; viewTones(); });
+    const n = $("#n"); if (n) n.onclick = () => { if (tq.qi + 1 < tq.qs.length) { tq.qi++; tq.picked = null; } else { tq.phase = "result"; bump(1); save(); } viewTones(); };
+    if (!done) setTimeout(() => speak(q.w.h), 250); return;
+  }
+  app.innerHTML = `<div class="card" style="text-align:center"><div style="font-size:50px">${tq.score >= 8 ? "🌟" : "👍"}</div><h2>${tq.score} / ${tq.qs.length} correct</h2>
+    <p>${tq.score >= 8 ? "Excellent ear." : "Tones take time. A few minutes a day makes a real difference."}</p></div>
+    <button class="btn" id="again">Practise again</button><button class="btn alt" id="back">Done</button>`;
+  $("#again").onclick = () => { tq = { phase: "quiz", qs: makeToneQuiz(), qi: 0, picked: null, score: 0 }; viewTones(); };
+  $("#back").onclick = () => go("home");
+}
+
+/* ----- Flashcard review ----- */
+function startSession() {
+  const q = dueIds();
+  session = { queue: q.slice(), total: q.length, done: 0, shown: false };
+  tab = "study"; render();
+}
+function front(w) {
+  const m = S.settings.front;
+  if (m === "english") return `<div class="mean" style="font-size:28px">${esc(w.m)}</div><div class="hint">What's the Chinese?</div>`;
+  if (m === "listen") return `<button class="spk" style="width:90px;height:90px;font-size:38px" id="spk">🔊</button><div class="hint">Listen, then recall the meaning</div>`;
+  return `<div class="hanzi">${esc(w.h)}</div><div class="hint">Tap to reveal</div>`;
+}
+function viewStudy() {
+  if (!session || !session.queue.length) { session = null; tab = "home"; return render(); }
+  const id = session.queue[0], w = BYID[id], c = S.cards[id], u = unitOf(w);
+  app.innerHTML = `<div class="bar"><i style="width:${session.done / session.total * 100}%"></i></div>
+  <div class="card"><div class="hint" style="text-align:right">${u.e} ${esc(u.t)} · ${session.queue.length} left</div>
+  <div class="face" id="face">${session.shown ? `
+      <div class="hanzi">${esc(w.h)}</div><div class="pinyin">${esc(w.p)}</div><div class="mean">${esc(w.m)}</div>
+      <button class="spk" id="spk">🔊</button>` : front(w)}</div></div>
+  ${session.shown ? `<div class="rate">${[0, 1, 2, 3].map(r => `<button class="r${r}" data-r="${r}">${["Again", "Hard", "Good", "Easy"][r]}<small>${nextLabel(c, r)}</small></button>`).join("")}</div>`
+      : `<button class="btn" id="show">Show answer</button>`}
+  <button class="btn alt small" id="quit">End session</button>`;
+  const spk = $("#spk"); if (spk) spk.onclick = e => { e.stopPropagation(); speak(w.h); };
+  if (!session.shown) {
+    const reveal = () => { session.shown = true; viewStudy(); if (S.settings.autoplay) speak(w.h); };
+    $("#show").onclick = reveal; $("#face").onclick = e => { if (e.target.id !== "spk") reveal(); };
+    if (S.settings.front === "listen" && S.settings.autoplay) setTimeout(() => speak(w.h), 150);
+  } else document.querySelectorAll(".rate button").forEach(b => b.onclick = () => rate(+b.dataset.r));
+  $("#quit").onclick = () => go("home");
+}
+function rate(r) {
+  const id = session.queue.shift(), d = today();
+  S.cards[id] = schedule(S.cards[id], r, d); bump(1);
+  if (r === 0) session.queue.splice(Math.min(3, session.queue.length), 0, id); // see it again shortly
+  else session.done++;
+  session.shown = false; save();
+  if (!session.queue.length) { session = null; tab = "home"; return render(); }
+  viewStudy();
+}
+
+/* ----- Word list, grouped ----- */
+function viewBrowse() {
+  app.innerHTML = `<input type="search" id="q" placeholder="Search hanzi, pinyin or English"><div id="list"></div>`;
+  const strip = s => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+  const rowsHtml = (rows, label) => `<div class="grp">${label}</div><div class="card" style="padding:4px 14px">` + rows.map(w => { const c = S.cards[w.id];
+    return `<div class="row" data-id="${esc(w.id)}"><div class="h">${esc(w.h)}</div><div class="m"><b>${esc(w.p)}</b>${esc(w.m)}</div>
+    <div class="s">${c ? (c.interval >= 21 ? "★ known" : "learning") : "not yet taught"}</div></div>`; }).join("") + `</div>`;
+  const draw = () => {
+    const t = $("#q").value.trim().toLowerCase(); let out = "", last = -1;
+    const match = w => !t || w.h.includes(t) || strip(w.p).includes(strip(t)) || w.m.toLowerCase().includes(t);
+    UNITS.forEach((u, ui) => {
+      const rows = u.words.filter(match); if (!rows.length) return;
+      if (u.g !== last) { out += `<h3 class="sec">${esc(GROUPS[u.g].group)}</h3>`; last = u.g; }
+      out += rowsHtml(rows, `${u.e} ${ui + 1}. ${esc(u.t)}`);
+    });
+    const mine = ALL.filter(w => w.u === -1 && match(w)); if (mine.length) out += `<h3 class="sec">My words</h3>` + rowsHtml(mine, "✏️ My words");
+    $("#list").innerHTML = out || `<p class="hint">No matches</p>`;
+    document.querySelectorAll(".row").forEach(r => r.onclick = () => speak(r.dataset.id));
+  };
+  $("#q").oninput = draw; draw();
+}
+
+/* ----- My words ----- */
+function viewMine() {
+  app.innerHTML = `<div class="card"><h2 style="margin-top:0">✏️ My words</h2>
+    <p>Add one word per line, in the form <b>汉字 | pinyin | meaning</b>. Or type just the Chinese and Claude will fill in the pinyin and meaning${getKey() ? "" : " (add an API key in Settings first)"}.</p>
+    <textarea id="txt" placeholder="风力发电机 | fēnglì fādiànjī | wind turbine&#10;储能&#10;合同"></textarea>
+    <button class="btn" id="add">Add words</button><div id="msg" class="hint" style="margin-top:10px"></div></div>
+    <h3 class="sec" style="margin-top:20px">Your words (${S.custom.length})</h3>
+    <div class="card" style="padding:4px 14px">${S.custom.length ? S.custom.map(c => `<div class="row"><div class="h">${esc(c.h)}</div><div class="m"><b>${esc(c.p)}</b>${esc(c.m)}</div><button class="x" data-h="${esc(c.h)}" aria-label="Delete">✕</button></div>`).join("") : `<p class="hint">Nothing here yet.</p>`}</div>
+    <p class="note">New words go straight into your flashcards. Words filled in by Claude are worth a quick sanity check.</p>
+    <button class="btn alt small" id="back">Back</button>`;
+  $("#back").onclick = () => go("learn");
+  document.querySelectorAll(".x").forEach(b => b.onclick = () => { removeCustom(b.dataset.h); viewMine(); });
+  $("#add").onclick = async () => {
+    const items = parseCustom($("#txt").value), msg = $("#msg");
+    if (!items.length) { msg.textContent = "Type or paste some words first."; return; }
+    const bad = items.filter(i => !hasHanzi(i.h) || i.parts === 2);
+    if (bad.length) { msg.textContent = "Check these lines: use the full form (汉字 | pinyin | meaning) or just the Chinese: " + bad.map(b => b.h).join(", "); return; }
+    const full = items.filter(i => i.p && i.m), partial = items.filter(i => !(i.p && i.m));
+    let filled = [];
+    if (partial.length) {
+      if (!getKey()) { msg.textContent = "To auto-fill, add your API key in Settings. Or type the full 汉字 | pinyin | meaning."; return; }
+      msg.textContent = "Asking Claude to fill in " + partial.length + " word" + (partial.length > 1 ? "s" : "") + "…"; $("#add").disabled = true;
+      try { filled = (await aiFill(partial)).filter(x => x && x.h && x.p && x.m); } catch (e) { msg.textContent = e.message; $("#add").disabled = false; return; }
+    }
+    const r = addCustom([...full, ...filled]);
+    $("#txt").value = ""; viewMine();
+    $("#msg").textContent = "Added " + r.added + (r.dup ? ", skipped " + r.dup + " already in the app" : "") + ".";
+  };
+}
+
+/* ----- Tutor ----- */
+function viewTutor() {
+  if (!getKey()) {
+    app.innerHTML = `<div class="card"><h2 style="margin-top:0">💬 Chinese tutor</h2>
+      <p>Chat in simple Mandarin with Claude, using the words you've learned. It corrects your mistakes gently and shows pinyin and English under every reply.</p>
+      <p>It needs an internet connection and your own Claude API key. Create one in the <a href="https://console.anthropic.com" target="_blank" rel="noopener" style="color:var(--red)">Anthropic Console</a>, ideally with a small monthly spend limit. A chat costs pennies.</p>
+      <input type="password" id="k" placeholder="Paste your API key" autocomplete="off">
+      <button class="btn" id="sv">Save key on this phone</button>
+      <p class="note">The key stays on this phone only and is never included in backups.</p></div>`;
+    $("#sv").onclick = () => { const v = $("#k").value.trim(); if (!v) return; try { localStorage.setItem(KEYSTORE, v); } catch (e) {} viewTutor(); }; return;
+  }
+  const shown = chat.msgs.filter(m => !m.hidden);
+  app.innerHTML = `<div class="chips">${Object.keys(SCENARIOS).map(k => `<button class="chip ${chat.scn === k ? "on" : ""}" data-k="${k}">${SCENARIOS[k][0]}</button>`).join("")}</div>
+    <div id="log">${shown.length ? "" : `<p class="hint">Pick a scenario above to have the tutor start, or just type a message. You can write in English or Chinese.</p>`}
+    ${shown.map((m, i) => `<div class="msg ${m.role === "user" ? "user" : "bot"}">${esc(m.content)}${m.role === "user" ? "" : `<button class="spk" data-i="${i}" aria-label="Play">🔊</button>`}</div>`).join("")}
+    ${chat.busy ? `<div class="msg bot hint">…</div>` : ""}${chat.err ? `<div class="err">${esc(chat.err)}</div>` : ""}</div>
+    <div class="send"><input type="text" id="in" placeholder="你好！ or type in English" autocomplete="off" value="${esc(chat.draft)}"><button id="go" ${chat.busy ? "disabled" : ""}>Send</button></div>`;
+  document.querySelectorAll(".chip").forEach(b => b.onclick = () => { if (chat.busy) return; chat = { scn: b.dataset.k, msgs: [], busy: false, err: "", draft: "" };
+    if (chat.scn !== "free") tutorSend("Please start the conversation.", true); else viewTutor(); });
+  document.querySelectorAll(".msg .spk").forEach(b => b.onclick = () => { const line = (shown[+b.dataset.i].content.split("\n").find(l => hasHanzi(l)) || ""); const z = line.match(/[\u4e00-\u9fff，。！？、]+/g); if (z) speak(z.join("，")); });
+  const go = () => { const v = $("#in").value.trim(); if (v && !chat.busy) tutorSend(v, false); };
+  $("#go").onclick = go; $("#in").onkeydown = e => { if (e.key === "Enter") go(); };
+  window.scrollTo(0, document.body.scrollHeight);
+}
+async function tutorSend(text, hidden) {
+  chat.msgs.push({ role: "user", content: text, hidden }); chat.busy = true; chat.err = ""; chat.draft = ""; viewTutor();
+  let hist = chat.msgs.slice(-14).map(m => ({ role: m.role, content: m.content }));
+  while (hist.length && hist[0].role !== "user") hist.shift();
+  try { const reply = await askClaude(tutorSystem(chat.scn), hist, 400); chat.msgs.push({ role: "assistant", content: reply }); if (S.settings.autoplay) { const line = reply.split("\n").find(l => hasHanzi(l)); const z = line && line.match(/[\u4e00-\u9fff，。！？、]+/g); if (z) setTimeout(() => speak(z.join("，")), 100); } bump(1); save(); }
+  catch (e) { chat.msgs.pop(); chat.err = e.message; chat.draft = hidden ? "" : text; }
+  chat.busy = false; if (tab === "tutor") viewTutor();
+}
+
+/* ----- Settings ----- */
+function viewSettings() {
+  const s = S.settings;
+  app.innerHTML = `<div class="card" style="padding:6px 18px">
+  <div class="set"><span>Theme</span><select id="theme">
+    <option value="dark" ${s.theme === "dark" ? "selected" : ""}>Dark</option>
+    <option value="light" ${s.theme === "light" ? "selected" : ""}>Light</option>
+    <option value="auto" ${s.theme === "auto" ? "selected" : ""}>Match phone</option></select></div>
+  <div class="set"><span>Review card front</span><select id="front">
+    <option value="hanzi" ${s.front === "hanzi" ? "selected" : ""}>Chinese characters</option>
+    <option value="english" ${s.front === "english" ? "selected" : ""}>English</option>
+    <option value="listen" ${s.front === "listen" ? "selected" : ""}>Audio only</option></select></div>
+  <div class="set"><span>Play audio automatically</span><input type="checkbox" id="auto" ${s.autoplay ? "checked" : ""}></div>
+  <div class="set"><span>Speech speed</span><select id="rate">
+    ${[0.6, 0.8, 1].map(v => `<option value="${v}" ${s.rate === v ? "selected" : ""}>${v === 0.6 ? "Slow" : v === 0.8 ? "Normal-slow" : "Normal"}</option>`).join("")}</select></div>
+  <div class="set"><span>Test voice</span><button class="spk" id="t" style="width:44px;height:44px">🔊</button></div>
+  </div>
+  <div class="card" style="margin-top:14px"><b>Claude tutor</b>
+    <p class="hint">${getKey() ? "An API key is saved on this phone." : "No API key saved."} Create one in the <a href="https://console.anthropic.com" target="_blank" rel="noopener" style="color:var(--red)">Anthropic Console</a>.</p>
+    <input type="password" id="k" placeholder="${getKey() ? "Replace API key" : "Paste API key"}" autocomplete="off">
+    <button class="btn alt" id="sk" style="margin-top:8px">Save key</button>
+    ${getKey() ? `<button class="btn alt" id="rk">Remove key</button>` : ""}
+    <div class="set" style="margin-top:8px"><span>Model</span><input type="text" id="model" value="${esc(s.model)}" style="width:55%"></div></div>
+  <div class="card" style="margin-top:14px">
+    <button class="btn alt" id="exp" style="margin-top:0">Export progress backup</button>
+    <button class="btn alt" id="imp">Import backup</button>
+    <button class="btn alt" id="rst" style="color:#ff8a7e">Reset all progress</button>
+    <input type="file" id="file" accept="application/json" hidden>
+  </div>
+  <p class="note">Voice: on your Pixel go to Settings → System → Languages → Text-to-speech output → Google Speech Services → Install voice data → Chinese, so audio works without internet.
+  ${voice ? "<br>Detected voice: <b>" + esc(voice.name) + "</b>" : "<br><b>No Chinese voice detected yet.</b>"}</p>`;
+  const set = (k, v) => { S.settings[k] = v; save(); };
+  $("#theme").onchange = e => { set("theme", e.target.value); applyTheme(); };
+  $("#front").onchange = e => set("front", e.target.value);
+  $("#auto").onchange = e => set("autoplay", e.target.checked);
+  $("#rate").onchange = e => set("rate", +e.target.value);
+  $("#model").onchange = e => set("model", e.target.value.trim() || DEF.settings.model);
+  $("#t").onclick = () => speak("你好，欢迎学习中文");
+  $("#sk").onclick = () => { const v = $("#k").value.trim(); if (!v) return; try { localStorage.setItem(KEYSTORE, v); } catch (e) {} viewSettings(); };
+  const rk = $("#rk"); if (rk) rk.onclick = () => { try { localStorage.removeItem(KEYSTORE); } catch (e) {} viewSettings(); };
+  $("#exp").onclick = () => { const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([JSON.stringify(S)], { type: "application/json" }));
+    a.download = "hanzi-backup-" + new Date().toISOString().slice(0, 10) + ".json"; a.click(); };
+  $("#imp").onclick = () => $("#file").click();
+  $("#file").onchange = e => { const f = e.target.files[0]; if (!f) return; const r = new FileReader();
+    r.onload = () => { try { const d = JSON.parse(r.result); if (!d.cards) throw 0; S = d; norm(); rebuild(); save(); applyTheme(); alert("Backup restored."); render(); } catch (x) { alert("That file isn't a valid backup."); } };
+    r.readAsText(f); };
+  $("#rst").onclick = () => { if (confirm("Delete all progress and your own words? This can't be undone.")) { S = clone(DEF); rebuild(); save(); applyTheme(); alert("Progress reset."); render(); } };
+}
+
+document.querySelectorAll("nav button").forEach(b => b.onclick = () => go(b.dataset.t));
+load(); applyTheme(); render();
+if ("serviceWorker" in navigator && location.protocol.startsWith("http")) navigator.serviceWorker.register("sw.js").catch(() => {});
+</script>
+</body>
+</html>
