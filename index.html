@@ -94,10 +94,16 @@ textarea{min-height:120px;resize:vertical}
 <main id="app"></main>
 
 <!-- Vocabulary lives in these files, so adding words never touches the app code. -->
-<script src="data/hsk1a.js"></script>
-<script src="data/hsk1b.js"></script>
-<script src="data/energy.js"></script>
 <script>
+/* Loads the vocabulary files one by one, in order, from either this folder or a data/ folder. */
+(function () {
+  const files = ["hsk1a.js", "hsk1b.js", "energy.js"];
+  const load = src => new Promise(res => { const s = document.createElement("script"); s.src = src; s.onload = () => res(true); s.onerror = () => { s.remove(); res(false); }; document.head.appendChild(s); });
+  window.dataReady = (async () => { const missing = []; for (const f of files) { if (!(await load(f)) && !(await load("data/" + f))) missing.push(f); } return missing; })();
+})();
+</script>
+<script>
+window.dataReady.then(function (MISSING) {
 /* ---------- Build units and words from the data files ---------- */
 const GROUPS = window.UNIT_SETS || [], UNITS = [], WORDS = [], BYID = {};
 GROUPS.forEach((set, gi) => set.units.forEach(u => { u.g = gi; UNITS.push(u); }));
@@ -319,6 +325,7 @@ function render() {
   document.querySelectorAll("nav button").forEach(b => b.classList.toggle("on", b.dataset.t === hl));
   $("#streak").textContent = streak() ? "🔥 " + streak() + " day" + (streak() > 1 ? "s" : "") : "";
   ({ home: viewHome, learn: viewLearn, lesson: viewLesson, study: viewStudy, browse: viewBrowse, settings: viewSettings, tones: viewTones, mine: viewMine, tutor: viewTutor })[tab]();
+  if (MISSING.length) app.insertAdjacentHTML("afterbegin", `<div class="card" style="border-color:var(--red);margin-bottom:14px"><b>⚠️ Vocabulary files not found</b><p>The app couldn't load: <b>${MISSING.join(", ")}</b>. Make sure ${MISSING.length > 1 ? "these files are" : "this file is"} uploaded to your GitHub repository, in the same place as index.html, then reload.</p></div>`);
 }
 function go(t) { tab = t; if (t !== "lesson") lesson = null; if (t !== "study") session = null; if (t !== "tones") tq = null; render(); }
 
@@ -636,6 +643,7 @@ function viewSettings() {
 document.querySelectorAll("nav button").forEach(b => b.onclick = () => go(b.dataset.t));
 load(); applyTheme(); render();
 if ("serviceWorker" in navigator && location.protocol.startsWith("http")) navigator.serviceWorker.register("sw.js").catch(() => {});
+});
 </script>
 </body>
 </html>
